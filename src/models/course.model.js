@@ -1,5 +1,4 @@
 const pool = require(`../config/db.config`);
-
 const createCourse = async (courseData) => {
   const { judul_kelas, keterangan_kelas, nama_mentor, harga_kelas } =
     courseData;
@@ -15,10 +14,57 @@ const createCourse = async (courseData) => {
     throw new Error("Error creating course: " + error.message);
   }
 };
-const getAllCourses = async () => {
+const getAllCourses = async (
+  filter = {},
+  sort = {},
+  search = "",
+  page = 1,
+  limit = 10
+) => {
   try {
-    const [result] = await pool.promise().query("SELECT * FROM courses");
-    return result;
+    let query = "SELECT * FROM courses";
+    let conditions = [];
+    let values = [];
+
+    //search
+    if (search) {
+      conditions.push("judul_kelas LIKE ?");
+      values.push(`%${search}%`);
+    }
+
+    //filter by category
+    if (filter.category) {
+      conditions.push("kategori = ?");
+      values.push(filter.category);
+    }
+
+    //menambah kondisi filter ke query
+    if (conditions.length > 0) {
+      query += " WHERE " + conditions.join(" AND ");
+    }
+
+    //sort
+    if (sort.column && sort.direction) {
+      query += ` ORDER BY ${sort.column} ${sort.direction}`;
+    }
+
+    // pagination
+    const offset = (page - 1) * limit;
+    query += ` LIMIT ? OFFSET ?`;
+    values.push(limit, offset);
+
+    const [result] = await pool.promise().query(query, values);
+
+    const countQuery = "SELECT COUNT(*) as total FROM courses";
+    const [[{ total }]] = await pool.promise().query(countQuery);
+
+    return {
+      data: result,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit), // calculate total pages
+    };
   } catch (error) {
     throw new Error("Error retrieving courses: " + error.message);
   }

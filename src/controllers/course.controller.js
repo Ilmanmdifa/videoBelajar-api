@@ -30,8 +30,36 @@ const createCourse = async (req, res) => {
 
 const getAllCourses = async (req, res) => {
   try {
-    const courses = await courseModel.getAllCourses();
-    return res.status(200).json(courses);
+    const filters = {
+      category: req.query.category,
+    };
+
+    const search = req.query.search || "";
+
+    const sort = {
+      column: req.query.sortColumn || "judul_kelas",
+      direction: req.query.sortDirection || "ASC",
+    };
+
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+
+    const courses = await courseModel.getAllCourses(
+      filters,
+      sort,
+      search,
+      page,
+      limit
+    );
+    return res.status(200).json({
+      data: courses.data,
+      pagination: {
+        total: courses.total,
+        totalPages: courses.totalPages,
+        currentPage: courses.page,
+        limit: courses.limit,
+      },
+    });
   } catch (error) {
     console.error("Error in fetching courses: ", error.message);
     res

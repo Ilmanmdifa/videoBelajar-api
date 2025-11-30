@@ -10,6 +10,14 @@ CREATE TABLE courses(
     created TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE users(
+    id integer PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(100) NOT null,
+    email VARCHAR(100) NOT null,
+    password VARCHAR(250) NOT null,
+    created TIMESTAMP NOT NULL DEFAULT NOW()
+)
+
 INSERT INTO courses(judul_kelas, keterangan_kelas, nama_mentor, harga_kelas)
 VALUES
 ('First solo API', 'Belum dikasih detail', 'Alfred Sancaya', '400'),
